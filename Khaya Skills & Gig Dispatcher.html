@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Khaya Skills &amp; Gig Dispatcher — Sponsor Live Prototype</title>
+  <style>
+    :root {
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text-dark: #0f172a;
+      --text-body: #334155;
+      --text-muted: #64748b;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --cyan: #38bdf8;
+      --indigo: #6366f1;
+      --wa-teal: #075e54;
+      --wa-teal-dark: #054c44;
+      --wa-bg: #efeae2;
+      --wa-out: #d9fdd3;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      /* Rich dark-blue gradient canvas */
+      background:
+        radial-gradient(circle at 12% 16%, rgba(56, 189, 248, 0.20), transparent 38%),
+        radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(59, 130, 246, 0.22), transparent 45%),
+        linear-gradient(155deg, #040d21 0%, #091a3a 48%, #0d2552 100%);
+      background-attachment: fixed;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ================= SIDE ARTISAN PHOTO FLANKS (FULL, UNCROPPED) ================= */
+    .side-gallery {
+      position: fixed;
+      top: 84px;
+      bottom: 16px;
+      width: clamp(176px, 13.5vw, 246px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      z-index: 1;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .side-gallery-left { left: clamp(10px, 1vw, 18px); }
+    .side-gallery-right { right: clamp(10px, 1vw, 18px); }
+
+    .artisan-frame {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      width: auto;
+      max-width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid rgba(186, 230, 253, 0.9);
+      border-radius: 18px;
+      padding: 6px;
+      box-shadow: 0 16px 34px rgba(2, 6, 23, 0.45), 0 0 18px rgba(56, 189, 248, 0.14);
+      transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .artisan-frame.tilt-l1 { transform: rotate(-1.8deg); }
+    .artisan-frame.tilt-l2 { transform: rotate(1.6deg); }
+    .artisan-frame.tilt-l3 { transform: rotate(-1.4deg); }
+    .artisan-frame.tilt-r1 { transform: rotate(1.8deg); }
+    .artisan-frame.tilt-r2 { transform: rotate(-1.6deg); }
+    .artisan-frame.tilt-r3 { transform: rotate(1.4deg); }
+
+    .artisan-frame.highlighted-artisan {
+      border-color: #34d399;
+      box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.4), 0 20px 40px rgba(0, 0, 0, 0.55);
+      transform: scale(1.05) rotate(0deg);
+    }
+
+    /* Hugs natural aspect ratio so ZERO part of any photo is cropped or cut off */
+    .artisan-img {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      height: auto;
+      max-height: calc((100vh - 205px) / 3);
+      object-fit: contain;
+      border-radius: 12px;
+      background: #0b1a36;
+    }
+
+    .artisan-caption {
+      padding: 6px 8px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ================= DARK-BLUE GLASS TOP HEADER ================= */
+    .topbar {
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid rgba(96, 165, 250, 0.2);
+      background: rgba(6, 16, 38, 0.84);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 20px;
+      color: #fff;
+      box-shadow: 0 0 22px rgba(14, 165, 233, 0.45);
+    }
+
+    .brand-text h1 {
+      font-size: 17.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    .brand-text p {
+      font-size: 11.5px;
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+
+    .kpi-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .kpi-pill {
+      background: rgba(15, 36, 76, 0.85);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #e2e8f0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .kpi-pill strong {
+      color: #34d399;
+      font-weight: 800;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toggle-btn {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1.5px solid rgba(52, 211, 153, 0.6);
+      color: #6ee7b7;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-btn.off {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: rgba(148, 163, 184, 0.35);
+      color: #94a3b8;
+    }
+
+    .reset-btn {
+      background: rgba(30, 58, 110, 0.7);
+      border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #f8fafc;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .reset-btn:hover {
+      background: rgba(59, 130, 246, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* ================= CENTER WORKSPACE WRAPPER ================= */
+    .center-shell {
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 clamp(204px, 15.6vw, 286px);
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      position: relative;
+      z-index: 5;
+    }
+
+    /* ================= VISUAL WORKFLOW STEPPER RIBBON ================= */
+    .pipeline-ribbon {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .step-node {
+      flex: 1;
+      background: rgba(12, 29, 64, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(96, 165, 250, 0.26);
+      border-radius: 14px;
+      padding: 9px 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .step-node:hover {
+      border-color: rgba(125, 211, 252, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .step-node.active-step {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: #34d399;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.25);
+    }
+
+    .step-node.done-step {
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(59, 130, 246, 0.28);
+      color: #bae6fd;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .step-node.active-step .step-num,
+    .step-node.done-step .step-num {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+    }
+
+    .step-meta { overflow: hidden; }
+
+    .step-meta h4 {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .step-meta span {
+      font-size: 11px;
+      color: #93c5fd;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ribbon-arrow {
+      color: #60a5fa;
+      opacity: 0.55;
+      font-size: 17px;
+      font-weight: 800;
+      flex-shrink: 0;
+      transition: all 0.3s;
+    }
+
+    .ribbon-arrow.lit {
+      opacity: 1;
+      color: #34d399;
+      transform: scale(1.25);
+      text-shadow: 0 0 12px rgba(52, 211, 153, 0.8);
+    }
+
+    /* ================= 3 SIDE-BY-SIDE BUBBLES STAGE ================= */
+    .stage-container {
+      flex: 1;
+      margin: 14px 0 20px;
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      min-height: 585px;
+    }
+
+    /* Animated Connector Bridges */
+    .bridge {
+      width: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .bridge-line {
+      width: 100%;
+      height: 4px;
+      background: rgba(96, 165, 250, 0.3);
+      position: relative;
+      overflow: hidden;
+      border-radius: 4px;
+    }
+
+    .bridge-packet {
+      position: absolute;
+      top: -3px;
+      left: -20px;
+      width: 24px;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #34d399, #ffffff);
+      box-shadow: 0 0 14px #34d399;
+      opacity: 0;
+    }
+
+    .bridge.firing .bridge-line {
+      background: rgba(52, 211, 153, 0.55);
+    }
+
+    .bridge.firing .bridge-packet {
+      opacity: 1;
+      animation: shootPacket 0.65s ease-in-out infinite;
+    }
+
+    @keyframes shootPacket {
+      0% { left: -24px; }
+      100% { left: 36px; }
+    }
+
+    .bridge-badge {
+      margin-top: 8px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0f2447;
+      border: 1.5px solid rgba(96, 165, 250, 0.45);
+      color: #7dd3fc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      transition: all 0.25s;
+    }
+
+    .bridge.firing .bridge-badge {
+      background: #10b981;
+      border-color: #6ee7b7;
+      color: #fff;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.8);
+      transform: scale(1.18);
+    }
+
+    /* THE BUBBLE CARDS */
+    .bubble {
+      border-radius: 26px;
+      position: relative;
+      overflow: hidden;
+      transition:
+        flex 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.35s ease,
+        box-shadow 0.4s ease,
+        background 0.35s ease,
+        border-color 0.35s ease;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Sleek Dark-Blue Glass Collapsed Bubbles */
+    .bubble.collapsed {
+      flex: 0.68;
+      background: rgba(13, 31, 68, 0.82);
+      backdrop-filter: blur(16px);
+      border: 1.5px solid rgba(96, 165, 250, 0.28);
+      cursor: pointer;
+      transform: scale(0.97);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.38);
+    }
+
+    .bubble.collapsed:hover {
+      transform: scale(0.99) translateY(-4px);
+      border-color: rgba(125, 211, 252, 0.65);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Bright Popped-Out Active Bubble */
+    .bubble.expanded {
+      flex: 3.85;
+      background: #ffffff;
+      color: var(--text-dark);
+      transform: scale(1);
+      z-index: 3;
+    }
+
+    .bubble[data-stage="1"].expanded {
+      border: 2.5px solid #34d399;
+      box-shadow: 0 28px 65px -12px rgba(0, 0, 0, 0.6), 0 0 38px rgba(16, 185, 129, 0.26);
+    }
+    .bubble[data-stage="2"].expanded {
+      border: 2.5px solid #818cf8;
+      box-shadow: 0 28px 65px -12px rgba(0, 0, 0, 0.6), 0 0 38px rgba(99, 102, 241, 0.3);
+    }
+    .bubble[data-stage="3"].expanded {
+      border: 2.5px solid #38bdf8;
+      box-shadow: 0 28px 65px -12px rgba(0, 0, 0, 0.6), 0 0 38px rgba(56, 189, 248, 0.28);
+    }
+
+    .bubble-collapsed-view,
+    .bubble-expanded-view {
+      transition: opacity 0.25s ease;
+      height: 100%;
+    }
+
+    .bubble.collapsed .bubble-expanded-view { display: none; }
+    .bubble.expanded .bubble-collapsed-view { display: none; }
+
+    /* ================= COLLAPSED BUBBLE DESIGN ================= */
+    .bubble-collapsed-view {
+      padding: 18px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .col-top {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .col-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .col-icon-1 { background: linear-gradient(135deg, #25d366, #059669); }
+    .col-icon-2 { background: linear-gradient(135deg, #6366f1, #06b6d4); }
+    .col-icon-3 { background: linear-gradient(135deg, #0ea5e9, #10b981); }
+
+    .col-tag {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+    }
+
+    .col-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .col-live-box {
+      width: 100%;
+      background: rgba(7, 19, 44, 0.78);
+      border: 1px solid rgba(96, 165, 250, 0.24);
+      border-radius: 14px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .col-status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .dot-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .dot-indicator.active {
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    .col-snippet {
+      font-size: 10.5px;
+      color: #93c5fd;
+      line-height: 1.38;
+      word-break: break-word;
+    }
+
+    .col-pills {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .mini-chip {
+      background: rgba(30, 58, 110, 0.65);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      border-radius: 8px;
+      padding: 4px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
+
+    .col-cta {
+      width: 100%;
+      padding: 8px 7px;
+      border-radius: 12px;
+      background: rgba(59, 130, 246, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #e0f2fe;
+      transition: all 0.2s;
+    }
+
+    .bubble.collapsed:hover .col-cta {
+      background: #10b981;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
+    /* ================= EXPANDED BUBBLE HEADER ================= */
+    .bubble-expanded-view {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      animation: fadeContent 0.35s ease;
+    }
+
+    @keyframes fadeContent {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .exp-header {
+      padding: 13px 18px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bubble[data-stage="1"] .exp-header { background: linear-gradient(90deg, #ecfdf5, #f8fafc); }
+    .bubble[data-stage="2"] .exp-header { background: linear-gradient(90deg, #eef2ff, #f8fafc); }
+    .bubble[data-stage="3"] .exp-header { background: linear-gradient(90deg, #e0f2fe, #f8fafc); }
+
+    .exp-header-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .exp-badge-num {
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .bg-s1 { background: linear-gradient(135deg, #25d366, #059669); }
+    .bg-s2 { background: linear-gradient(135deg, #6366f1, #06b6d4); }
+    .bg-s3 { background: linear-gradient(135deg, #0ea5e9, #10b981); }
+
+    .exp-title h2 {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .exp-title p {
+      font-size: 11.5px;
+      color: #475569;
+    }
+
+    .exp-next-btn {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .exp-next-btn:hover {
+      background: #059669;
+      transform: translateX(2px);
+    }
+
+    .exp-body {
+      flex: 1;
+      padding: 15px 18px;
+      overflow-y: auto;
+      background: #ffffff;
+    }
+
+    /* ================= STAGE 1: MESSAGING LAYER ================= */
+    .stage1-grid {
+      display: grid;
+      grid-template-columns: 285px 1fr;
+      gap: 16px;
+      align-items: start;
+      height: 100%;
+    }
+
+    .phone-frame {
+      background: #111827;
+      border-radius: 32px;
+      padding: 9px;
+      box-shadow: 0 20px 40px -10px rgba(15, 23, 42, 0.3);
+      border: 2px solid #475569;
+    }
+
+    .phone-screen {
+      background: var(--wa-bg);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 475px;
+    }
+
+    .phone-statusbar {
+      background: var(--wa-teal-dark);
+      color: #fff;
+      padding: 7px 15px 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 600;
+    }
+
+    .phone-notch {
+      width: 68px;
+      height: 12px;
+      background: #111827;
+      border-radius: 0 0 10px 10px;
+      margin: -7px auto 0;
+    }
+
+    .wa-header {
+      background: var(--wa-teal);
+      color: #fff;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .wa-avatar {
+      width: 31px;
+      height: 31px;
+      border-radius: 50%;
+      background: #10b981;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .wa-contact h3 {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .wa-verified {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #38bdf8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+    }
+
+    .wa-contact span { font-size: 10px; color: #d1fae5; }
+
+    .wa-chat {
+      flex: 1;
+      padding: 11px 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background-image: radial-gradient(rgba(7, 94, 84, 0.06) 1px, transparent 1px);
+      background-size: 14px 14px;
+    }
+
+    .wa-date {
+      align-self: center;
+      background: #e1f2fb;
+      color: #475569;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 8px;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 7px 10px 5px;
+      border-radius: 10px;
+      font-size: 11.8px;
+      line-height: 1.38;
+      color: #0f172a;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.09);
+      animation: popMsg 0.22s ease-out;
+    }
+
+    @keyframes popMsg {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .msg-in { align-self: flex-start; background: #fff; border-top-left-radius: 2px; }
+    .msg-out { align-self: flex-end; background: var(--wa-out); border-top-right-radius: 2px; }
+
+    .msg-meta {
+      display: flex;
+      justify-content: flex-end;
+      gap: 4px;
+      font-size: 9px;
+      color: #64748b;
+      margin-top: 3px;
+    }
+
+    .ticks { color: #38bdf8; font-weight: 800; letter-spacing: -2px; }
+
+    .typing-bubble {
+      align-self: flex-start;
+      background: #fff;
+      padding: 9px 12px;
+      border-radius: 10px;
+      display: flex;
+      gap: 4px;
+    }
+    .typing-bubble span {
+      width: 6px; height: 6px; border-radius: 50%; background: #94a3b8;
+      animation: bounceDot 1.1s infinite ease-in-out;
+    }
+    .typing-bubble span:nth-child(2) { animation-delay: 0.15s; }
+    .typing-bubble span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes bounceDot {
+      0%, 60%, 100% { transform: translateY(0); }
+      30% { transform: translateY(-4px); }
+    }
+
+    .wa-input-bar {
+      background: #f0f2f5;
+      padding: 7px 8px;
+      display: flex;
+      gap: 7px;
+      border-top: 1px solid #e2e8f0;
+    }
+
+    .wa-input {
+      flex: 1;
+      border: none;
+      background: #fff;
+      border-radius: 18px;
+      padding: 8px 11px;
+      font-size: 11.8px;
+      outline: none;
+      box-shadow: inset 0 0 0 1px #e2e8f0;
+    }
+
+    .wa-send {
+      width: 33px;
+      height: 33px;
+      border-radius: 50%;
+      border: none;
+      background: var(--wa-teal);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .wa-send:hover { background: var(--wa-teal-dark); }
+
+    .stage1-side {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .pitch-callout {
+      background: linear-gradient(135deg, #eff6ff, #ecfdf5);
+      border: 1.5px solid #93c5fd;
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .pitch-callout h3 {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-bottom: 4px;
+    }
+
+    .pitch-callout p {
+      font-size: 11.8px;
+      color: #1e293b;
+      line-height: 1.44;
+    }
+
+    .quick-box h4 {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #475569;
+      margin-bottom: 8px;
+    }
+
+    .quick-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .quick-btn {
+      text-align: left;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .quick-btn:hover {
+      background: #ecfdf5;
+      border-color: #10b981;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(16, 185, 129, 0.15);
+    }
+
+    .quick-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #059669;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .quick-text {
+      font-size: 12px;
+      color: #1e293b;
+      line-height: 1.36;
+      font-weight: 500;
+    }
+
+    /* ================= STAGE 2: API & AI PROCESSING ================= */
+    .visual-pipeline-box {
+      background: linear-gradient(135deg, #eef2ff, #ecfeff);
+      border: 1.5px solid #c7d2fe;
+      border-radius: 16px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+    }
+
+    .vp-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #4338ca;
+      margin-bottom: 9px;
+    }
+
+    .vp-nodes {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .vp-node {
+      flex: 1;
+      min-width: 95px;
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 9px;
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .vp-node.lit {
+      border-color: #6366f1;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.22);
+      transform: translateY(-2px);
+    }
+
+    .vp-node-icon { font-size: 18px; margin-bottom: 3px; }
+    .vp-node-title { font-size: 11px; font-weight: 800; color: #0f172a; }
+    .vp-node-sub { font-size: 10px; color: #64748b; }
+
+    .vp-arrow { font-weight: 900; color: #94a3b8; font-size: 14px; }
+    .vp-arrow.lit { color: #4f46e5; }
+
+    .entities-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+      margin-bottom: 14px;
+    }
+
+    .entity-card {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 11px 12px;
+      transition: all 0.3s ease;
+    }
+
+    .entity-card.lit {
+      background: #ffffff;
+      border-color: #6366f1;
+      box-shadow: 0 8px 20px rgba(99, 102, 241, 0.12);
+    }
+
+    .entity-card-label {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .entity-card-val {
+      font-size: 13px;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .b-loc { background: #f3e8ff; color: #7e22ce; }
+    .b-high { background: #ffe4e6; color: #e11d48; }
+    .b-med { background: #fef3c7; color: #d97706; }
+    .b-norm { background: #d1fae5; color: #047857; }
+
+    /* Skill Badges with Distinct Icons & Bright Colors */
+    .skill-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .sk-plumb { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+    .sk-elec  { background: #fef3c7; color: #b45309; border-color: #fde68a; }
+    .sk-weld  { background: #ffedd5; color: #c2410c; border-color: #fed7aa; }
+    .sk-carp  { background: #f3e8ff; color: #7e22ce; border-color: #e9d5ff; }
+    .sk-appl  { background: #fce7f3; color: #be185d; border-color: #fbcfe8; }
+    .sk-solar { background: #fef9c3; color: #a16207; border-color: #fef08a; }
+    .sk-paint { background: #dcfce7; color: #15803d; border-color: #bbf7d0; }
+    .sk-gen   { background: #f1f5f9; color: #334155; border-color: #cbd5e1; }
+
+    .api-terminal {
+      background: #0b162c;
+      color: #f8fafc;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      min-height: 205px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      border: 1px solid #1e3a8a;
+    }
+
+    .term-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 8px;
+      margin-bottom: 4px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .term-dots { display: flex; gap: 5px; }
+    .term-dots i { width: 9px; height: 9px; border-radius: 50%; display: block; }
+    .term-dots i:nth-child(1) { background: #ef4444; }
+    .term-dots i:nth-child(2) { background: #f59e0b; }
+    .term-dots i:nth-child(3) { background: #10b981; }
+
+    .log-line { line-height: 1.45; animation: slideInLog 0.22s ease; }
+    @keyframes slideInLog {
+      from { opacity: 0; transform: translateX(-6px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .l-time { color: #64748b; margin-right: 6px; }
+    .l-cyan { color: #38bdf8; }
+    .l-amber { color: #fbbf24; }
+    .l-green { color: #34d399; font-weight: 700; }
+
+    /* ================= STAGE 3: DATABASE & WORKER SMS ================= */
+    .stage3-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .sms-dispatch-card {
+      border-radius: 14px;
+      border: 1.5px dashed #94a3b8;
+      background: #f8fafc;
+      padding: 12px 15px;
+      transition: all 0.35s ease;
+    }
+
+    .sms-dispatch-card.sent {
+      border-style: solid;
+      border-color: #10b981;
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.2);
+    }
+
+    .sms-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .sms-msg {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.8px;
+      line-height: 1.46;
+      color: #334155;
+    }
+
+    .sms-dispatch-card.sent .sms-msg {
+      color: #064e3b;
+      font-weight: 600;
+    }
+
+    .db-table-wrap {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 14px;
+      overflow-x: auto;
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.2px;
+    }
+
+    thead th {
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #f1f5f9;
+      transition: all 0.28s ease;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+
+    tbody td {
+      padding: 8px 12px;
+      vertical-align: middle;
+    }
+
+    tbody tr.matched-row {
+      background: #bbf7d0 !important;
+      box-shadow: inset 5px 0 0 #059669;
+      animation: rowGlow 1.5s ease;
+    }
+
+    @keyframes rowGlow {
+      0% { background: #6ee7b7; }
+      100% { background: #bbf7d0; }
+    }
+
+    tbody tr.matched-row td {
+      color: #064e3b;
+      font-weight: 700;
+    }
+
+    .prov-cell {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prov-avatar {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      color: #1e293b;
+      font-size: 10px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    tr.matched-row .prov-avatar {
+      background: #059669;
+      color: #fff;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .st-avail { background: #ecfdf5; color: #059669; border: 1px solid #a7f3d0; }
+    .st-busy { background: #f1f5f9; color: #64748b; border: 1px solid #cbd5e1; }
+    .st-sent { background: #059669; color: #ffffff; box-shadow: 0 2px 8px rgba(5, 150, 105, 0.35); }
+
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.2px; }
+
+    /* ================= RESPONSIVE ================= */
+    @media (max-width: 1279px) {
+      .side-gallery {
+        opacity: 0.22;
+        width: 150px;
+      }
+      .center-shell {
+        padding: 0 24px;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .side-gallery {
+        display: none;
+      }
+      .stage-container {
+        flex-direction: column;
+        gap: 12px;
+      }
+      .bridge {
+        width: 100%;
+        height: 26px;
+        flex-direction: row;
+      }
+      .bridge-line {
+        width: 40px;
+        height: 3px;
+      }
+      .bubble.collapsed {
+        flex: none;
+        transform: scale(1);
+      }
+      .bubble-collapsed-view {
+        flex-direction: row;
+        text-align: left;
+        padding: 14px 18px;
+      }
+      .col-top { flex-direction: row; }
+      .col-live-box { width: auto; flex: 1; }
+      .col-cta { width: auto; }
+      .bubble.expanded { flex: none; }
+    }
+
+    @media (max-width: 780px) {
+      .stage1-grid { grid-template-columns: 1fr; }
+      .phone-frame { max-width: 320px; margin: 0 auto; width: 100%; }
+      .entities-row { grid-template-columns: 1fr; }
+      .pipeline-ribbon { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LEFT ARTISAN PHOTO FLANK (Full Uncropped Photos) -->
+  <aside class="side-gallery side-gallery-left" aria-hidden="true">
+    <div class="artisan-frame tilt-l1" id="art-plumb">
+      <img class="artisan-img"
+           referrerpolicy="no-referrer"
+           src="https://upload.wikimedia.org/wikipedia/commons/9/9a/Plumber.jpg"
+           alt="African plumber working on pipes"
+           onerror="fallbackArtisanImg(this, '🔧', 'Plumbing', '#0284c7')" />
+      <div class="artisan-caption">🔧 Plumbing • Sec 2</div>
+    </div>
+
+    <div class="artisan-frame tilt-l2" id="art-weld">
+      <img class="artisan-img"
+           referrerpolicy="no-referrer"
+           src="https://upload.wikimedia.org/wikipedia/commons/a/af/African_welder_at_work.jpg"
+           alt="African welder fabricating steel"
+           onerror="fallbackArtisanImg(this, '🔥', 'Welding', '#ea580c')" />
+      <div class="artisan-caption">🔥 Welding • Sec 1</div>
+    </div>
+
+    <div class="artisan-frame tilt-l3" id="art-carp">
+      <img class="artisan-img"
+           referrerpolicy="no-referrer"
+           src="https://upload.wikimedia.org/wikipedia/commons/c/ce/African_carpenter.jpg"
+           alt="African carpenter working with wood"
+           onerror="fallbackArtisanImg(this, '🔨', 'Carpentry', '#7e22ce')" />
+      <div class="artisan-caption">🔨 Carpentry • Sec 2</div>
+    </div>
+  </aside>
+
+  <!-- RIGHT ARTISAN PHOTO FLANK (Full Uncropped Photos) -->
+  <aside class="side-gallery side-gallery-right" aria-hidden="true">
+    <div class="artisan-frame tilt-r1" id="art-solar">
+      <img class="artisan-img"
+           referrerpolicy="no-referrer"
+           src="https://upload.wikimedia.org/wikipedia/commons/b/bd/Mounting_of_solar_panel_2.jpg"
+           alt="African solar installation technician"
+           onerror="fallbackArtisanImg(this, '☀️', 'Solar Tech', '#ca8a04')" />
+      <div class="artisan-caption">☀️ Solar Tech • Sec 3</div>
+    </div>
+
+    <div class="artisan-frame tilt-r2" id="art-paint">
+      <img class="artisan-img"
+           referrerpolicy="no-referrer"
+           src="https://upload.wikimedia.org/wikipedia/commons/5/58/Man_Painting_Wall.jpg"
+           alt="African painter painting wall"
+           onerror="fallbackArtisanImg(this, '🎨', 'Painting', '#16a34a')" />
+      <div class="artisan-caption">🎨 Painting • Sec 4</div>
+    </div>
+
+    <div class="artisan-frame tilt-r3" id="art-appl">
+      <img class="artisan-img"
+           referrerpolicy="no-referrer"
+           src="https://upload.wikimedia.org/wikipedia/commons/b/b5/African_mechanics.jpg"
+           alt="African repair technician at work"
+           onerror="fallbackArtisanImg(this, '⚙️', 'Repairs', '#be185d')" />
+      <div class="artisan-caption">⚙️ Repairs • Sec 1</div>
+    </div>
+  </aside>
+
+  <!-- DARK-BLUE GLASS TOP HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">K</div>
+      <div class="brand-text">
+        <h1>Khaya Skills &amp; Gig Dispatcher</h1>
+        <p>Live Township Micro-Gig Routing • Interactive Sponsor Demo</p>
+      </div>
+    </div>
+
+    <div class="kpi-strip">
+      <div class="kpi-pill">⚡ Avg Dispatch: <strong>1.4 sec</strong></div>
+      <div class="kpi-pill">👷 Verified Youth: <strong>8 Local</strong></div>
+      <div class="kpi-pill">🚀 Dispatches: <strong id="kpiDispatches">0</strong></div>
+    </div>
+
+    <div class="controls">
+      <button id="autoTourBtn" class="toggle-btn" onclick="toggleAutoTour()">
+        ⚡ Auto-Advance: ON
+      </button>
+      <button class="reset-btn" onclick="resetDemo()">↻ Reset Demo</button>
+    </div>
+  </header>
+
+  <!-- CENTER WORKFLOW SHELL -->
+  <div class="center-shell">
+
+    <!-- VISUAL END-TO-END FLOW RIBBON -->
+    <div class="pipeline-ribbon">
+      <div class="step-node active-step" id="stepNode1" onclick="focusBubble(1)">
+        <div class="step-num">1</div>
+        <div class="step-meta">
+          <h4>Messaging Layer</h4>
+          <span id="ribSub1">Resident WhatsApp / SMS</span>
+        </div>
+      </div>
+      <div class="ribbon-arrow" id="ribArrow1">➜</div>
+      <div class="step-node" id="stepNode2" onclick="focusBubble(2)">
+        <div class="step-num">2</div>
+        <div class="step-meta">
+          <h4>API &amp; AI Processing</h4>
+          <span id="ribSub2">NLP Skill &amp; Location Extraction</span>
+        </div>
+      </div>
+      <div class="ribbon-arrow" id="ribArrow2">➜</div>
+      <div class="step-node" id="stepNode3" onclick="focusBubble(3)">
+        <div class="step-num">3</div>
+        <div class="step-meta">
+          <h4>Youth DB &amp; SMS Dispatch</h4>
+          <span id="ribSub3">Provider Match &amp; Alert</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3 SIDE-BY-SIDE INTERACTIVE BUBBLES -->
+    <main class="stage-container">
+
+      <!-- ==================== BUBBLE 1: MESSAGING LAYER ==================== -->
+      <section class="bubble expanded" data-stage="1" id="bubble1" onclick="handleBubbleClick(1)">
+        <div class="bubble-collapsed-view">
+          <div class="col-top">
+            <div class="col-icon col-icon-1">💬</div>
+            <div>
+              <div class="col-tag">Stage 01</div>
+              <div class="col-title">Messaging Layer</div>
+            </div>
+          </div>
+          <div class="col-live-box">
+            <div class="col-status-dot">
+              <span class="dot-indicator active" id="dot1"></span>
+              <span id="colStatus1">WhatsApp Online</span>
+            </div>
+            <div class="col-snippet" id="colSnippet1">
+              Ready for resident gig request
+            </div>
+          </div>
+          <div class="col-cta">Open Phone ↗</div>
+        </div>
+
+        <div class="bubble-expanded-view">
+          <div class="exp-header">
+            <div class="exp-header-left">
+              <span class="exp-badge-num bg-s1">Stage 01</span>
+              <div class="exp-title">
+                <h2>Messaging Layer (Resident WhatsApp / SMS)</h2>
+                <p>Zero-app barrier: residents send everyday text or township slang</p>
+              </div>
+            </div>
+            <button class="exp-next-btn" onclick="event.stopPropagation(); focusBubble(2)">
+              Inspect AI API ➜
+            </button>
+          </div>
+
+          <div class="exp-body">
+            <div class="stage1-grid">
+              <div class="phone-frame">
+                <div class="phone-screen">
+                  <div class="phone-statusbar">
+                    <span id="clockTime">14:09</span>
+                    <div class="phone-notch"></div>
+                    <span>4G 🔋 91%</span>
+                  </div>
+                  <div class="wa-header">
+                    <div class="wa-avatar">K</div>
+                    <div class="wa-contact">
+                      <h3>Khaya Bot <span class="wa-verified">✓</span></h3>
+                      <span id="botStatus">online • replies instantly</span>
+                    </div>
+                  </div>
+                  <div class="wa-chat" id="chatMessages">
+                    <div class="wa-date">TODAY</div>
+                    <div class="msg msg-in">
+                      Sawubona! 👋 Welcome to <strong>Khaya Skills</strong>. Tell us what needs fixing, your section/landmark, and urgency. We'll dispatch a verified youth artisan right away!
+                      <div class="msg-meta">14:05</div>
+                    </div>
+                  </div>
+                  <form class="wa-input-bar" onsubmit="handleFormSubmit(event)">
+                    <input id="chatInput" class="wa-input" type="text" placeholder="Type a messy job request..." autocomplete="off" />
+                    <button type="submit" class="wa-send" title="Send">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                    </button>
+                  </form>
+                </div>
+              </div>
+
+              <div class="stage1-side">
+                <div class="pitch-callout">
+                  <h3>💡 Why This Matters in Townships</h3>
+                  <p>Residents don't need to download a 50MB app or burn data on heavy portals. A simple WhatsApp or SMS message triggers the entire AI dispatch pipeline in real time.</p>
+                </div>
+
+                <div class="quick-box">
+                  <h4>⚡ 1-Click Quick Test Messages</h4>
+                  <div class="quick-list">
+                    <button class="quick-btn" onclick="event.stopPropagation(); triggerQuickTest(0)">
+                      <span class="quick-tag">🔧 Test 1 • Urgent Plumbing</span>
+                      <span class="quick-text">"Eish my kitchen tap is leaking badly in Section 2 near the clinic, need someone urgent"</span>
+                    </button>
+                    <button class="quick-btn" onclick="event.stopPropagation(); triggerQuickTest(1)">
+                      <span class="quick-tag">⚡ Test 2 • Electrical Fault</span>
+                      <span class="quick-text">"Hey, our prepaid meter box keeps tripping in Section 3 by the spaza shop. Can someone check it today?"</span>
+                    </button>
+                    <button class="quick-btn" onclick="event.stopPropagation(); triggerQuickTest(2)">
+                      <span class="quick-tag">🔥 Test 3 • Security Gate Welding</span>
+                      <span class="quick-text">"Gogo's security gate hinge broke off in Section 1 opposite the primary school, need a welder ASAP!"</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONNECTOR 1 -> 2 -->
+      <div class="bridge" id="bridge12">
+        <div class="bridge-line">
+          <div class="bridge-packet"></div>
+        </div>
+        <div class="bridge-badge">➜</div>
+      </div>
+
+      <!-- ==================== BUBBLE 2: API & AI PROCESSING ==================== -->
+      <section class="bubble collapsed" data-stage="2" id="bubble2" onclick="handleBubbleClick(2)">
+        <div class="bubble-collapsed-view">
+          <div class="col-top">
+            <div class="col-icon col-icon-2">🧠</div>
+            <div>
+              <div class="col-tag">Stage 02</div>
+              <div class="col-title">API &amp; AI Engine</div>
+            </div>
+          </div>
+          <div class="col-live-box">
+            <div class="col-status-dot">
+              <span class="dot-indicator" id="dot2"></span>
+              <span id="colStatus2">Standby</span>
+            </div>
+            <div class="col-pills" id="colPills2">
+              <div class="mini-chip">Skill: —</div>
+              <div class="mini-chip">Loc: —</div>
+              <div class="mini-chip">Urg: —</div>
+            </div>
+          </div>
+          <div class="col-cta">View AI ↗</div>
+        </div>
+
+        <div class="bubble-expanded-view">
+          <div class="exp-header">
+            <div class="exp-header-left">
+              <span class="exp-badge-num bg-s2">Stage 02</span>
+              <div class="exp-title">
+                <h2>API Processing &amp; NLP Entity Extraction</h2>
+                <p>Transforms unstructured township slang into clean, routable dispatch parameters</p>
+              </div>
+            </div>
+            <button class="exp-next-btn" onclick="event.stopPropagation(); focusBubble(3)">
+              View Database Match ➜
+            </button>
+          </div>
+
+          <div class="exp-body">
+            <div class="visual-pipeline-box">
+              <div class="vp-label">Live API Pipeline Flow</div>
+              <div class="vp-nodes">
+                <div class="vp-node" id="vp1">
+                  <div class="vp-node-icon">📩</div>
+                  <div class="vp-node-title">Webhook Ingest</div>
+                  <div class="vp-node-sub">WhatsApp / SMS</div>
+                </div>
+                <div class="vp-arrow" id="vpa1">➜</div>
+                <div class="vp-node" id="vp2">
+                  <div class="vp-node-icon">🗣️</div>
+                  <div class="vp-node-title">NLP Slang Parser</div>
+                  <div class="vp-node-sub">Local Context</div>
+                </div>
+                <div class="vp-arrow" id="vpa2">➜</div>
+                <div class="vp-node" id="vp3">
+                  <div class="vp-node-icon">🏷️</div>
+                  <div class="vp-node-title">Entity Tagging</div>
+                  <div class="vp-node-sub">3 Core Fields</div>
+                </div>
+                <div class="vp-arrow" id="vpa3">➜</div>
+                <div class="vp-node" id="vp4">
+                  <div class="vp-node-icon">🎯</div>
+                  <div class="vp-node-title">Proximity Rank</div>
+                  <div class="vp-node-sub">Query Youth DB</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="entities-row">
+              <div class="entity-card" id="cardSkill">
+                <div class="entity-card-label">Skill Needed</div>
+                <div class="entity-card-val" id="valSkill">Waiting...</div>
+              </div>
+              <div class="entity-card" id="cardLocation">
+                <div class="entity-card-label">Location &amp; Landmark</div>
+                <div class="entity-card-val" id="valLocation">Waiting...</div>
+              </div>
+              <div class="entity-card" id="cardUrgency">
+                <div class="entity-card-label">Urgency Level</div>
+                <div class="entity-card-val" id="valUrgency">Waiting...</div>
+              </div>
+            </div>
+
+            <div class="api-terminal" id="aiTerminal">
+              <div class="term-bar">
+                <div class="term-dots"><i></i><i></i><i></i></div>
+                <span>POST /api/v1/khaya-dispatch • LIVE STREAM</span>
+              </div>
+              <div class="log-line">
+                <span class="l-time">[SYS]</span>
+                <span class="l-cyan">API Engine listening for incoming resident messages...</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONNECTOR 2 -> 3 -->
+      <div class="bridge" id="bridge23">
+        <div class="bridge-line">
+          <div class="bridge-packet"></div>
+        </div>
+        <div class="bridge-badge">➜</div>
+      </div>
+
+      <!-- ==================== BUBBLE 3: DATABASE & DISPATCH ==================== -->
+      <section class="bubble collapsed" data-stage="3" id="bubble3" onclick="handleBubbleClick(3)">
+        <div class="bubble-collapsed-view">
+          <div class="col-top">
+            <div class="col-icon col-icon-3">🗄️</div>
+            <div>
+              <div class="col-tag">Stage 03</div>
+              <div class="col-title">Database &amp; SMS</div>
+            </div>
+          </div>
+          <div class="col-live-box">
+            <div class="col-status-dot">
+              <span class="dot-indicator" id="dot3"></span>
+              <span id="colStatus3">8 Youth Ready</span>
+            </div>
+            <div class="col-snippet" id="colSnippet3">
+              Awaiting AI match to highlight provider &amp; trigger SMS
+            </div>
+          </div>
+          <div class="col-cta">View DB ↗</div>
+        </div>
+
+        <div class="bubble-expanded-view">
+          <div class="exp-header">
+            <div class="exp-header-left">
+              <span class="exp-badge-num bg-s3">Stage 03</span>
+              <div class="exp-title">
+                <h2>Youth Service Provider Database &amp; Automated SMS Alert</h2>
+                <p>Matches closest available township artisan in green &amp; fires instant SMS job alert</p>
+              </div>
+            </div>
+            <button class="exp-next-btn" onclick="event.stopPropagation(); focusBubble(1)">
+              ↺ Back to Phone
+            </button>
+          </div>
+
+          <div class="exp-body">
+            <div class="stage3-layout">
+              <div class="sms-dispatch-card" id="smsBox">
+                <div class="sms-top">
+                  <span id="smsTitle">📲 Automated Worker SMS Alert (Standby)</span>
+                  <span id="smsTarget" class="mono" style="color:#64748b;">No recipient yet</span>
+                </div>
+                <div class="sms-msg" id="smsBody">
+                  Send a request from Stage 1 (Messaging Layer) to watch the AI select a provider below and fire an automated SMS alert.
+                </div>
+              </div>
+
+              <div class="db-table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Local Youth Provider</th>
+                      <th>Skill</th>
+                      <th>Section</th>
+                      <th>Phone</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="providersTableBody">
+                    <!-- Populated via JS -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    function fallbackArtisanImg(imgEl, icon, label, color) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="260" height="200" viewBox="0 0 260 200">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#eff6ff"/>
+              <stop offset="100%" stop-color="#dbeafe"/>
+            </linearGradient>
+          </defs>
+          <rect width="260" height="200" fill="url(#g)"/>
+          <circle cx="130" cy="84" r="44" fill="${color}" opacity="0.16"/>
+          <text x="130" y="99" font-size="46" text-anchor="middle">${icon}</text>
+          <text x="130" y="156" font-family="sans-serif" font-weight="bold" font-size="17" fill="#0f172a" text-anchor="middle">${label}</text>
+        </svg>`;
+      imgEl.onerror = null;
+      imgEl.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    const skillMeta = {
+      "Plumbing":          { icon: "🔧", cls: "sk-plumb", frameId: "art-plumb" },
+      "Electrical":        { icon: "⚡", cls: "sk-elec",  frameId: null },
+      "Welding & Gates":   { icon: "🔥", cls: "sk-weld",  frameId: "art-weld" },
+      "Carpentry & Doors": { icon: "🔨", cls: "sk-carp",  frameId: "art-carp" },
+      "Appliance Repair":  { icon: "⚙️", cls: "sk-appl",  frameId: "art-appl" },
+      "Solar & Backup":    { icon: "☀️", cls: "sk-solar", frameId: "art-solar" },
+      "Painting & Tiling": { icon: "🎨", cls: "sk-paint", frameId: "art-paint" },
+      "General Handyman":  { icon: "🛠️", cls: "sk-gen",   frameId: null }
+    };
+
+    function getSkillBadgeHtml(skillName) {
+      const meta = skillMeta[skillName] || skillMeta["General Handyman"];
+      return `<span class="skill-pill ${meta.cls}"><span>${meta.icon}</span><span>${skillName}</span></span>`;
+    }
+
+    const initialProviders = [
+      { id: 1, name: "Thabo Mokoena",   skill: "Plumbing",           section: "Section 2", phone: "072 481 9203", status: "Available" },
+      { id: 2, name: "Lindiwe Nkosi",   skill: "Electrical",         section: "Section 3", phone: "083 614 2981", status: "Available" },
+      { id: 3, name: "Sipho Dlamini",   skill: "Welding & Gates",    section: "Section 1", phone: "061 903 4412", status: "Available" },
+      { id: 4, name: "Nomsa Khumalo",   skill: "Carpentry & Doors",  section: "Section 2", phone: "076 328 7710", status: "Available" },
+      { id: 5, name: "Bongani Sithole", skill: "Plumbing",           section: "Section 4", phone: "082 554 1098", status: "On Gig" },
+      { id: 6, name: "Zanele Mabena",   skill: "Appliance Repair",   section: "Section 1", phone: "079 210 6634", status: "Available" },
+      { id: 7, name: "Kagiso Molefe",   skill: "Solar & Backup",     section: "Section 3", phone: "067 845 3120", status: "Available" },
+      { id: 8, name: "Ayanda Ndlovu",   skill: "Painting & Tiling",  section: "Section 4", phone: "073 198 5547", status: "Available" }
+    ];
+
+    const quickMessages = [
+      "Eish my kitchen tap is leaking badly in Section 2 near the clinic, need someone urgent",
+      "Hey, our prepaid meter box keeps tripping in Section 3 by the spaza shop. Can someone check it today?",
+      "Gogo's security gate hinge broke off in Section 1 opposite the primary school, need a welder ASAP!"
+    ];
+
+    let providers = JSON.parse(JSON.stringify(initialProviders));
+    let matchedProviderId = null;
+    let dispatchCount = 0;
+    let activeStage = 1;
+    let autoTour = true;
+    let isProcessing = false;
+    let scheduledTimers = [];
+
+    function getTimeStr() { return new Date().toTimeString().slice(0, 5); }
+    function getLogTimeStr() { return new Date().toTimeString().slice(0, 8); }
+    document.getElementById("clockTime").textContent = getTimeStr();
+
+    function renderProvidersTable() {
+      const tbody = document.getElementById("providersTableBody");
+      tbody.innerHTML = "";
+
+      providers.forEach((p) => {
+        const isMatch = p.id === matchedProviderId;
+        const initials = p.name.split(" ").map(n => n[0]).join("");
+
+        let stClass = "st-avail";
+        let stText = "● Available";
+        if (p.status === "On Gig") {
+          stClass = "st-busy";
+          stText = "○ On Gig";
+        } else if (p.status === "Dispatched") {
+          stClass = "st-sent";
+          stText = "✓ Dispatched";
+        }
+
+        const tr = document.createElement("tr");
+        if (isMatch) tr.className = "matched-row";
+        tr.innerHTML = `
+          <td>
+            <div class="prov-cell">
+              <div class="prov-avatar">${initials}</div>
+              <span>${p.name}</span>
+            </div>
+          </td>
+          <td>${getSkillBadgeHtml(p.skill)}</td>
+          <td>${p.section}</td>
+          <td class="mono">${p.phone}</td>
+          <td><span class="status-pill ${stClass}">${stText}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function highlightSideArtisan(skillName) {
+      document.querySelectorAll(".artisan-frame").forEach(el => el.classList.remove("highlighted-artisan"));
+      const meta = skillMeta[skillName];
+      if (meta && meta.frameId) {
+        const frame = document.getElementById(meta.frameId);
+        if (frame) frame.classList.add("highlighted-artisan");
+      }
+    }
+
+    function focusBubble(stageNum) {
+      activeStage = stageNum;
+      [1, 2, 3].forEach((n) => {
+        const b = document.getElementById(`bubble${n}`);
+        const step = document.getElementById(`stepNode${n}`);
+        if (n === stageNum) {
+          b.classList.remove("collapsed");
+          b.classList.add("expanded");
+          step.classList.add("active-step");
+        } else {
+          b.classList.remove("expanded");
+          b.classList.add("collapsed");
+          step.classList.remove("active-step");
+        }
+      });
+    }
+
+    function handleBubbleClick(stageNum) {
+      if (activeStage === stageNum) return;
+      focusBubble(stageNum);
+    }
+
+    function toggleAutoTour() {
+      autoTour = !autoTour;
+      const btn = document.getElementById("autoTourBtn");
+      if (autoTour) {
+        btn.classList.remove("off");
+        btn.textContent = "⚡ Auto-Advance: ON";
+      } else {
+        btn.classList.add("off");
+        btn.textContent = "⏸ Auto-Advance: OFF";
+      }
+    }
+
+    function appendChatMessage(text, type) {
+      const chat = document.getElementById("chatMessages");
+      const div = document.createElement("div");
+      div.className = `msg ${type === "out" ? "msg-out" : "msg-in"}`;
+      div.innerHTML = `
+        <div>${text}</div>
+        <div class="msg-meta">${getTimeStr()} ${type === "out" ? '<span class="ticks">✓✓</span>' : ''}</div>
+      `;
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function showTyping(show) {
+      const chat = document.getElementById("chatMessages");
+      const existing = document.getElementById("typingBubble");
+      if (show && !existing) {
+        const d = document.createElement("div");
+        d.id = "typingBubble";
+        d.className = "typing-bubble";
+        d.innerHTML = "<span></span><span></span><span></span>";
+        chat.appendChild(d);
+        chat.scrollTop = chat.scrollHeight;
+      } else if (!show && existing) {
+        existing.remove();
+      }
+    }
+
+    function appendLog(htmlText) {
+      const term = document.getElementById("aiTerminal");
+      const line = document.createElement("div");
+      line.className = "log-line";
+      line.innerHTML = `<span class="l-time">[${getLogTimeStr()}]</span> ${htmlText}`;
+      term.appendChild(line);
+      term.scrollTop = term.scrollHeight;
+    }
+
+    function parseJobRequest(text) {
+      const lower = text.toLowerCase();
+
+      const skillRules = [
+        { skill: "Plumbing",          keywords: ["tap", "pipe", "leak", "leaking", "plumb", "toilet", "sink", "drain", "geyser", "water", "burst"] },
+        { skill: "Electrical",        keywords: ["electric", "prepaid", "meter", "trip", "tripping", "power", "plug", "light", "wire", "spark", "db", "socket"] },
+        { skill: "Welding & Gates",   keywords: ["weld", "welder", "gate", "hinge", "burglar", "steel", "iron", "fence", "palisade"] },
+        { skill: "Carpentry & Doors", keywords: ["door", "wood", "cupboard", "shelf", "roof", "carpenter", "lock", "frame", "window"] },
+        { skill: "Appliance Repair",  keywords: ["fridge", "stove", "oven", "washing", "microwave", "kettle", "tv", "appliance", "freezer"] },
+        { skill: "Solar & Backup",    keywords: ["solar", "inverter", "battery", "panel", "loadshedding", "backup", "ups"] },
+        { skill: "Painting & Tiling", keywords: ["paint", "tile", "tiling", "wall", "ceiling", "plaster", "crack"] }
+      ];
+
+      let detectedSkill = "General Handyman";
+      for (const rule of skillRules) {
+        if (rule.keywords.some(kw => lower.includes(kw))) {
+          detectedSkill = rule.skill;
+          break;
+        }
+      }
+
+      let detectedSection = "Section 2";
+      let explicitSection = false;
+      const secMatch = lower.match(/(?:section|sec|s)\s*([1-4])/);
+      if (secMatch) {
+        detectedSection = `Section ${secMatch[1]}`;
+        explicitSection = true;
+      }
+
+      const landmarks = [
+        { key: "clinic", label: "near Clinic" },
+        { key: "spaza", label: "by Spaza Shop" },
+        { key: "school", label: "opp. Primary School" },
+        { key: "taxi", label: "near Taxi Rank" },
+        { key: "hall", label: "by Community Hall" },
+        { key: "mall", label: "near Mall" }
+      ];
+      const foundLandmark = landmarks.find(l => lower.includes(l.key));
+      const locationDisplay = foundLandmark
+        ? `${explicitSection ? detectedSection : "Township"} • ${foundLandmark.label}`
+        : (explicitSection ? detectedSection : "Section 2 (Inferred)");
+
+      let urgency = "STANDARD";
+      let urgencyClass = "b-norm";
+      if (/(urgent|asap|emergency|badly|flood|spark|immediately|now|broken|broke|eish)/.test(lower)) {
+        urgency = "HIGH (URGENT)";
+        urgencyClass = "b-high";
+      } else if (/(today|soon|afternoon|tonight|quick)/.test(lower)) {
+        urgency = "MEDIUM (TODAY)";
+        urgencyClass = "b-med";
+      }
+
+      return { skill: detectedSkill, section: detectedSection, locationDisplay, urgency, urgencyClass };
+    }
+
+    function findBestProvider(parsed) {
+      let match = providers.find(
+        p => p.skill === parsed.skill && p.section === parsed.section && p.status === "Available"
+      );
+      let note = "Exact Skill + Section proximity match";
+
+      if (!match) {
+        match = providers.find(p => p.skill === parsed.skill && p.status === "Available");
+        if (match) note = `Nearest available ${parsed.skill} artisan (${match.section})`;
+      }
+      if (!match) {
+        match = providers.find(p => p.skill === parsed.skill && p.status !== "On Gig");
+        if (match) note = "Re-assigned verified specialist";
+      }
+      if (!match) {
+        match = providers.find(p => p.status === "Available") || providers[0];
+        note = "Fallback to closest available youth";
+      }
+      return { provider: match, note };
+    }
+
+    function lightPipelineNodes(step) {
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`vp${i}`).classList.toggle("lit", i <= step);
+        if (i < 4) document.getElementById(`vpa${i}`).classList.toggle("lit", i < step);
+      }
+    }
+
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text || isProcessing) return;
+      input.value = "";
+      runDispatchPipeline(text);
+    }
+
+    function triggerQuickTest(idx) {
+      if (isProcessing) return;
+      runDispatchPipeline(quickMessages[idx]);
+    }
+
+    function clearScheduledTimers() {
+      scheduledTimers.forEach(id => clearTimeout(id));
+      scheduledTimers = [];
+    }
+
+    function runDispatchPipeline(messageText) {
+      clearScheduledTimers();
+      isProcessing = true;
+
+      focusBubble(1);
+      appendChatMessage(messageText, "out");
+      document.getElementById("botStatus").textContent = "routing request...";
+      showTyping(true);
+
+      document.getElementById("colStatus1").textContent = "Message Sent";
+      document.getElementById("colSnippet1").textContent = `"${messageText.slice(0, 56)}${messageText.length > 56 ? '...' : ''}"`;
+      document.getElementById("ribSub1").textContent = "Inbound WhatsApp Received";
+      document.getElementById("stepNode1").classList.add("done-step");
+
+      document.getElementById("bridge12").classList.add("firing");
+      document.getElementById("ribArrow1").classList.add("lit");
+      document.getElementById("bridge23").classList.remove("firing");
+      document.getElementById("ribArrow2").classList.remove("lit");
+
+      const term = document.getElementById("aiTerminal");
+      term.innerHTML = `
+        <div class="term-bar">
+          <div class="term-dots"><i></i><i></i><i></i></div>
+          <span>POST /api/v1/khaya-dispatch • LIVE STREAM</span>
+        </div>
+      `;
+      lightPipelineNodes(1);
+
+      const parsed = parseJobRequest(messageText);
+      const sMeta = skillMeta[parsed.skill] || skillMeta["General Handyman"];
+
+      scheduledTimers.push(setTimeout(() => {
+        if (autoTour) focusBubble(2);
+
+        document.getElementById("dot2").classList.add("active");
+        document.getElementById("colStatus2").textContent = "Extracting Entities...";
+        document.getElementById("ribSub2").textContent = "Parsing slang & urgency";
+
+        appendLog(`<span class="l-cyan">POST /webhook:</span> "${messageText}"`);
+        lightPipelineNodes(2);
+      }, 650));
+
+      scheduledTimers.push(setTimeout(() => {
+        lightPipelineNodes(3);
+        appendLog(`<span class="l-amber">NLP PARSER:</span> Skill=[${sMeta.icon} ${parsed.skill}] • Loc=[${parsed.locationDisplay}] • Urgency=[${parsed.urgency}]`);
+
+        document.getElementById("valSkill").innerHTML = getSkillBadgeHtml(parsed.skill);
+        document.getElementById("valLocation").innerHTML = `<span class="badge b-loc">📍 ${parsed.locationDisplay}</span>`;
+        document.getElementById("valUrgency").innerHTML = `<span class="badge ${parsed.urgencyClass}">🚨 ${parsed.urgency}</span>`;
+
+        document.getElementById("cardSkill").classList.add("lit");
+        document.getElementById("cardLocation").classList.add("lit");
+        document.getElementById("cardUrgency").classList.add("lit");
+
+        document.getElementById("colStatus2").textContent = "Extracted ✓";
+        document.getElementById("colPills2").innerHTML = `
+          <div class="mini-chip">${sMeta.icon} ${parsed.skill}</div>
+          <div class="mini-chip">📍 ${parsed.section}</div>
+          <div class="mini-chip">${parsed.urgency}</div>
+        `;
+        document.getElementById("ribSub2").textContent = `${sMeta.icon} ${parsed.skill} • ${parsed.section}`;
+        document.getElementById("stepNode2").classList.add("done-step");
+      }, 1250));
+
+      scheduledTimers.push(setTimeout(() => {
+        lightPipelineNodes(4);
+        document.getElementById("bridge12").classList.remove("firing");
+        document.getElementById("bridge23").classList.add("firing");
+        document.getElementById("ribArrow2").classList.add("lit");
+
+        const { provider, note } = findBestProvider(parsed);
+        appendLog(`<span class="l-green">DB QUERY:</span> Matched ${provider.name} (${provider.section}) — ${note}`);
+        appendLog(`<span class="l-green">SMS GATEWAY:</span> Triggering alert to ${provider.phone}...`);
+      }, 1850));
+
+      scheduledTimers.push(setTimeout(() => {
+        const { provider } = findBestProvider(parsed);
+        const pMeta = skillMeta[provider.skill] || skillMeta["General Handyman"];
+        matchedProviderId = provider.id;
+        provider.status = "Dispatched";
+        renderProvidersTable();
+        highlightSideArtisan(provider.skill);
+
+        if (autoTour) focusBubble(3);
+
+        dispatchCount += 1;
+        document.getElementById("kpiDispatches").textContent = dispatchCount;
+
+        const smsCard = document.getElementById("smsBox");
+        smsCard.classList.add("sent");
+        document.getElementById("smsTitle").textContent = "✅ Automated SMS Alert Dispatched to Worker";
+        document.getElementById("smsTarget").textContent = `To: ${provider.name} (${provider.phone})`;
+        document.getElementById("smsBody").textContent =
+          `KHAYA GIG [${parsed.urgency}]: ${pMeta.icon} ${parsed.skill} job in ${parsed.locationDisplay}. Issue: "${messageText}". Reply 1 to ACCEPT.`;
+
+        document.getElementById("dot3").classList.add("active");
+        document.getElementById("colStatus3").textContent = "Dispatched ✓";
+        document.getElementById("colSnippet3").textContent = `Matched: ${provider.name} (${pMeta.icon} ${provider.skill}) • SMS Sent`;
+        document.getElementById("ribSub3").textContent = `${provider.name} Dispatched ✓`;
+        document.getElementById("stepNode3").classList.add("done-step");
+
+        showTyping(false);
+        document.getElementById("botStatus").textContent = "online • replies instantly";
+        appendChatMessage(
+          `Sharp! ✅ Matched with <strong>${provider.name}</strong> (${pMeta.icon} ${provider.skill}, ${provider.section}).<br><br>📲 Automated SMS alert sent to <strong>${provider.phone}</strong>. Expect a call shortly!`,
+          "in"
+        );
+        document.getElementById("colStatus1").textContent = "Bot Replied ✓";
+
+        scheduledTimers.push(setTimeout(() => {
+          document.getElementById("bridge23").classList.remove("firing");
+          isProcessing = false;
+        }, 700));
+      }, 2400));
+    }
+
+    function resetDemo() {
+      clearScheduledTimers();
+      isProcessing = false;
+      providers = JSON.parse(JSON.stringify(initialProviders));
+      matchedProviderId = null;
+      dispatchCount = 0;
+      renderProvidersTable();
+      highlightSideArtisan(null);
+      focusBubble(1);
+
+      document.getElementById("kpiDispatches").textContent = "0";
+      document.getElementById("botStatus").textContent = "online • replies instantly";
+
+      [1, 2, 3].forEach(n => document.getElementById(`stepNode${n}`).classList.remove("done-step"));
+      document.getElementById("ribSub1").textContent = "Resident WhatsApp / SMS";
+      document.getElementById("ribSub2").textContent = "NLP Skill & Location Extraction";
+      document.getElementById("ribSub3").textContent = "Provider Match & Alert";
+      document.getElementById("ribArrow1").classList.remove("lit");
+      document.getElementById("ribArrow2").classList.remove("lit");
+      document.getElementById("bridge12").classList.remove("firing");
+      document.getElementById("bridge23").classList.remove("firing");
+
+      document.getElementById("chatMessages").innerHTML = `
+        <div class="wa-date">TODAY</div>
+        <div class="msg msg-in">
+          Sawubona! 👋 Welcome to <strong>Khaya Skills</strong>. Tell us what needs fixing, your section/landmark, and urgency. We'll dispatch a verified youth artisan right away!
+          <div class="msg-meta">14:05</div>
+        </div>
+      `;
+      document.getElementById("colStatus1").textContent = "WhatsApp Online";
+      document.getElementById("colSnippet1").textContent = "Ready for resident gig request";
+
+      lightPipelineNodes(0);
+      document.getElementById("dot2").classList.remove("active");
+      document.getElementById("colStatus2").textContent = "Standby";
+      document.getElementById("colPills2").innerHTML = `
+        <div class="mini-chip">Skill: —</div>
+        <div class="mini-chip">Loc: —</div>
+        <div class="mini-chip">Urg: —</div>
+      `;
+      document.getElementById("valSkill").textContent = "Waiting...";
+      document.getElementById("valLocation").textContent = "Waiting...";
+      document.getElementById("valUrgency").textContent = "Waiting...";
+      document.getElementById("cardSkill").classList.remove("lit");
+      document.getElementById("cardLocation").classList.remove("lit");
+      document.getElementById("cardUrgency").classList.remove("lit");
+      document.getElementById("aiTerminal").innerHTML = `
+        <div class="term-bar">
+          <div class="term-dots"><i></i><i></i><i></i></div>
+          <span>POST /api/v1/khaya-dispatch • LIVE STREAM</span>
+        </div>
+        <div class="log-line">
+          <span class="l-time">[SYS]</span>
+          <span class="l-cyan">API Engine listening for incoming resident messages...</span>
+        </div>
+      `;
+
+      document.getElementById("dot3").classList.remove("active");
+      document.getElementById("colStatus3").textContent = "8 Youth Ready";
+      document.getElementById("colSnippet3").textContent = "Awaiting AI match to highlight provider & trigger SMS";
+      const smsCard = document.getElementById("smsBox");
+      smsCard.classList.remove("sent");
+      document.getElementById("smsTitle").textContent = "📲 Automated Worker SMS Alert (Standby)";
+      document.getElementById("smsTarget").textContent = "No recipient yet";
+      document.getElementById("smsBody").textContent = "Send a request from Stage 1 (Messaging Layer) to watch the AI select a provider below and fire an automated SMS alert.";
+    }
+
+    renderProvidersTable();
+  </script>
+</body>
+</html>
